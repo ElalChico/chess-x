@@ -2,14 +2,14 @@ name: chess-x release alias
 
 # Mantiene el alias estable del APK.
 #
-# chess-x publica sus releases a mano (no hay CI que compile el APK), asi que
-# este workflow no construye nada: al publicarse una release, descarga el
-# asset del APK DESDE ESA MISMA release y lo vuelve a subir con el nombre
-# estable `CHESS-X-latest.apk`.
+# Este repositorio publica sus releases a mano (no hay CI que compile el
+# binario), asi que este workflow no construye nada: al publicarse una
+# release, descarga su asset DESDE ESA MISMA release y lo vuelve a subir con
+# un nombre estable (sin version).
 #
 # Resultado: el boton de descarga del README
 #   https://github.com/ElalChico/chess-x/releases/latest/download/CHESS-X-latest.apk
-# apunta siempre al APK mas reciente y no puede romperse.
+# apunta siempre a la ultima version y no puede romperse.
 on:
   release:
     types: [published]
@@ -21,18 +21,19 @@ jobs:
   alias:
     runs-on: ubuntu-latest
     steps:
-      - name: Descargar el APK de la release recien publicada
+      - name: Descargar el asset con version de la release recien publicada
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
           TAG: ${{ github.event.release.tag_name }}
+          ALIAS: CHESS-X-latest.apk
         run: |
           set -e
           mkdir -p dist
-          # El asset con version (p. ej. CHESS-X-X.59.apk).
+          # El asset de origen es el que NO es el alias: el que lleva version.
           asset=$(gh api "repos/${{ github.repository }}/releases/tags/$TAG" \
-            --jq '.assets[] | select(.name | test("\\.apk$")) | .name' | head -n 1)
+            --jq '.assets[] | select(.name | test("\\.[Aa][Pp][Kk]$")) | select(.name != env.ALIAS) | .name' | head -n 1)
           if [ -z "$asset" ]; then
-            echo "La release $TAG no tiene ningun APK; nada que aliasear."
+            echo "La release $TAG no tiene un asset con version que aliasear."
             exit 0
           fi
           echo "Asset de origen: $asset"
@@ -45,8 +46,8 @@ jobs:
           TAG: ${{ github.event.release.tag_name }}
         run: |
           set -e
-          src=$(ls dist/*.apk | head -n 1)
-          cp "$src" dist/CHESS-X-latest.apk
-          gh release upload "$TAG" dist/CHESS-X-latest.apk \
+          src=$(ls dist/* | head -n 1)
+          cp "$src" "dist/CHESS-X-latest.apk"
+          gh release upload "$TAG" "dist/CHESS-X-latest.apk" \
             --repo "${{ github.repository }}" --clobber
           echo "Alias CHESS-X-latest.apk publicado en $TAG"
