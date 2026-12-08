@@ -8,6 +8,11 @@ sin cuentas y sin servidores.
 
 [![Descargar última versión](https://img.shields.io/github/v/release/ElalChico/chess-x?label=Descargar&color=0078D4&logo=github)](https://github.com/ElalChico/chess-x/releases/latest)
 
+<a href="https://github.com/ElalChico/chess-x/releases/latest/download/CHESS-X-latest.apk"><img src="https://img.shields.io/badge/DESCARGAR%20APK-CHESS--X--latest.apk-0078D4?style=for-the-badge&logo=android&logoColor=white&labelColor=0078D4" alt="Descargar CHESS-X" /></a>
+
+[Página de releases](https://github.com/ElalChico/chess-x/releases/latest) · [⬇️ APK de la vX.59](https://github.com/ElalChico/chess-x/releases/download/X.59/CHESS-X-X.59.apk)
+
+
 ## Qué es
 
 CHESS-X es una app de ajedrez **solo Bluetooth**. Un móvil crea la partida
@@ -48,7 +53,7 @@ se pone rojo en jaque, y hay pausa, tablas y abandono.
 
 ## Instalar
 
-Descarga el APK de la última versión desde la sección **Releases** de este
+Descarga el APK con el botón de arriba (siempre la última versión) o desde la sección **Releases** de este
 repositorio (por ejemplo `CHESS-X-X.52.apk`) e instálalo en tu móvil Android
 (Android 8 o superior). Solo necesitas activar el Bluetooth.
 
