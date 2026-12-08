@@ -1,0 +1,52 @@
+name: chess-x release alias
+
+# Mantiene el alias estable del APK.
+#
+# chess-x publica sus releases a mano (no hay CI que compile el APK), asi que
+# este workflow no construye nada: al publicarse una release, descarga el
+# asset del APK DESDE ESA MISMA release y lo vuelve a subir con el nombre
+# estable `CHESS-X-latest.apk`.
+#
+# Resultado: el boton de descarga del README
+#   https://github.com/ElalChico/chess-x/releases/latest/download/CHESS-X-latest.apk
+# apunta siempre al APK mas reciente y no puede romperse.
+on:
+  release:
+    types: [published]
+
+permissions:
+  contents: write
+
+jobs:
+  alias:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Descargar el APK de la release recien publicada
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -e
+          mkdir -p dist
+          # El asset con version (p. ej. CHESS-X-X.59.apk).
+          asset=$(gh api "repos/${{ github.repository }}/releases/tags/$TAG" \
+            --jq '.assets[] | select(.name | test("\\.apk$")) | .name' | head -n 1)
+          if [ -z "$asset" ]; then
+            echo "La release $TAG no tiene ningun APK; nada que aliasear."
+            exit 0
+          fi
+          echo "Asset de origen: $asset"
+          gh release download "$TAG" --repo "${{ github.repository }}" \
+            --pattern "$asset" --dir dist
+
+      - name: Publicar el alias estable CHESS-X-latest.apk
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: |
+          set -e
+          src=$(ls dist/*.apk | head -n 1)
+          cp "$src" dist/CHESS-X-latest.apk
+          gh release upload "$TAG" dist/CHESS-X-latest.apk \
+            --repo "${{ github.repository }}" --clobber
+          echo "Alias CHESS-X-latest.apk publicado en $TAG"
